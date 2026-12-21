@@ -9,7 +9,7 @@ import { RegisterPage } from './pages/RegisterPage';
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Routes>
           <Route path="/" element={<KasBulananPage />} />
           <Route path="/login" element={<LoginPage />} />

@@ -7,6 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   root: path.resolve(__dirname, 'client'),
+  base: process.env.GITHUB_ACTIONS === 'true' ? '/kas-komplek-9/' : '/',
   plugins: [react()],
   build: {
     outDir: path.resolve(__dirname, 'dist'),
