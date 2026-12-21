@@ -3,7 +3,7 @@ import React from 'react';
 export function SpeedCoinLogo({ size = 40, className = '' }) {
   return (
     <img
-      src="/logo.jpg"
+      src={`${import.meta.env.BASE_URL}logo.jpg`}
       alt="Logo Kas Komplek 9 Gang Arab"
       width={size}
       height={size}
