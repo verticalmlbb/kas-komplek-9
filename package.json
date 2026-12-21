@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
   "description": "KasKompleks — Sistem Pencatatan & Penghitungan Kas Bulanan Komplek 9 Gang Arab (RT 09)",
   "scripts": {
     "dev:server": "node --watch server/index.js",
