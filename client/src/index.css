@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --animate-duration: 0.55s;
+  --animate-delay: 0.1s;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: #594F4F;
+  background-color: #F9FBF9;
+}
+
+.soft-card-shadow {
+  box-shadow: 0 12px 32px -12px rgba(84, 121, 128, 0.16);
+}
+
+.soft-card-shadow-hover:hover {
+  box-shadow: 0 18px 40px -12px rgba(69, 173, 168, 0.24);
+}
+
+/* Penyesuaian kurva & durasi Animate.css agar transisi terasa halus dan tidak kaku */
+.animate__animated {
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.anim-fast {
+  --animate-duration: 0.28s;
+}
+
+.anim-delay-100 {
+  animation-delay: 100ms;
+}
+
+.anim-delay-200 {
+  animation-delay: 200ms;
+}
+
+.anim-delay-300 {
+  animation-delay: 300ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate__animated {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+}
