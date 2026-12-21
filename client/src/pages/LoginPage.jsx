@@ -11,10 +11,6 @@ const DEMO_CREDENTIALS = {
     email: 'admin@komplek9.id',
     password: 'AdminKomplek9!',
   },
-  Warga: {
-    email: 'warga@komplek9.id',
-    password: 'WargaKomplek9!',
-  },
 };
 
 export function LoginPage() {
@@ -156,7 +152,7 @@ export function LoginPage() {
                       id="login-email"
                       type="email"
                       required
-                      placeholder="admin@komplek9.id atau warga@komplek9.id"
+                      placeholder="nama@email.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="w-full rounded-DEFAULT border-light-outline-variant bg-light-surface-variant text-warm-charcoal text-body-md focus:border-modern-teal focus:ring-modern-teal"
@@ -209,13 +205,13 @@ export function LoginPage() {
           </div>
         </main>
 
-        {/* Right: Built-in Credentials Card for Admin & Pengguna */}
+        {/* Right: Built-in Credentials Card for Admin */}
         <aside className="lg:col-span-5 bg-surface-white rounded-xl p-6 border border-light-outline-variant soft-card-shadow flex flex-col justify-between space-y-5 animate__animated animate__fadeInRight anim-delay-100">
           <div className="space-y-4">
             <div>
               <span className="text-label-sm text-light-primary uppercase tracking-wider">Akses Cepat Demo</span>
               <h2 className="font-headline text-title-lg text-warm-charcoal mt-0.5">
-                Akun Admin &amp; Pengguna
+                Akun Admin
               </h2>
               <p className="text-body-md text-light-on-surface-variant mt-1">
                 Klik tombol isi otomatis atau salin email &amp; password di bawah untuk masuk kembali kapan saja.
@@ -242,25 +238,6 @@ export function LoginPage() {
               </div>
             </div>
 
-            <div className="p-4 rounded-lg bg-teal-tint border border-light-outline-variant space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-label-lg text-warm-charcoal">
-                  <Icon name="user" className="w-4 h-4 text-light-primary" />
-                  <span>Pengguna (Warga)</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => fillCredential('Warga')}
-                  className="px-3 py-1 rounded-full bg-fresh-mint text-light-on-secondary-container text-label-sm hover:bg-modern-teal hover:text-light-on-primary-container transition-colors"
-                >
-                  Isi Akun Warga
-                </button>
-              </div>
-              <div className="font-mono text-mono-md text-warm-charcoal space-y-0.5">
-                <p>Email: <strong>warga@komplek9.id</strong></p>
-                <p>Pass: <strong>WargaKomplek9!</strong></p>
-              </div>
-            </div>
           </div>
 
           <div className="p-3.5 rounded-md bg-light-surface-variant border border-light-outline-variant text-label-sm text-light-on-surface-variant">
