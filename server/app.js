@@ -41,7 +41,7 @@ function configureCors(app, allowedOrigin) {
 }
 
 export function createApp(options = {}) {
-  const db = options.db || createDatabase(options.dbPath);
+  const db = options.db || createDatabase(options.dbPath || process.env.DB_PATH);
   if (
     process.env.NODE_ENV === 'production' &&
     (options.seed === 'demo' || process.env.DEMO_SEED === 'true')
