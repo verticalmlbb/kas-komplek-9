@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import request from 'supertest';
 import { createDatabase } from '../server/db/connection.js';
-import { seedIfEmpty } from '../server/db/seed.js';
+import { ensureAdminExists, seedIfEmpty } from '../server/db/seed.js';
 import { createApp } from '../server/app.js';
 import { requireAdmin, requireAuth } from '../server/middleware/auth.js';
 
@@ -67,6 +67,68 @@ describe('Autentikasi (/api/auth) & RBAC middleware', () => {
 
     const meAfterLogout = await agent.get('/api/auth/me');
     expect(meAfterLogout.body.user).toBeNull();
+  });
+
+  it('membuat admin production dengan kredensial yang dikonfigurasi, bukan kredensial demo', async () => {
+    const productionDb = createDatabase(':memory:');
+    expect(() => ensureAdminExists(productionDb, { requireConfig: true })).toThrow(
+      'INITIAL_ADMIN_EMAIL dan INITIAL_ADMIN_PASSWORD'
+    );
+    const previousEnv = {
+      nodeEnv: process.env.NODE_ENV,
+      adminEmail: process.env.INITIAL_ADMIN_EMAIL,
+      adminPassword: process.env.INITIAL_ADMIN_PASSWORD,
+    };
+    process.env.NODE_ENV = 'production';
+    process.env.INITIAL_ADMIN_EMAIL = 'bendahara@example.id';
+    process.env.INITIAL_ADMIN_PASSWORD = 'StrongProductionPassword!';
+    try {
+      const productionApp = createApp({
+        db: productionDb,
+        serveStatic: false,
+        sessionSecret: 'test-secret-key-kaskompleks',
+      });
+      const login = await request(productionApp).post('/api/auth/login').send({
+        email: 'bendahara@example.id',
+        password: 'StrongProductionPassword!',
+      });
+      expect(login.status).toBe(200);
+
+      for (const [email, password] of [
+        ['admin@komplek9.id', 'AdminKomplek9!'],
+        ['warga@komplek9.id', 'WargaKomplek9!'],
+      ]) {
+        const demoLogin = await request(productionApp).post('/api/auth/login').send({ email, password });
+        expect(demoLogin.status).toBe(401);
+      }
+    } finally {
+      if (previousEnv.nodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = previousEnv.nodeEnv;
+      if (previousEnv.adminEmail === undefined) delete process.env.INITIAL_ADMIN_EMAIL;
+      else process.env.INITIAL_ADMIN_EMAIL = previousEnv.adminEmail;
+      if (previousEnv.adminPassword === undefined) delete process.env.INITIAL_ADMIN_PASSWORD;
+      else process.env.INITIAL_ADMIN_PASSWORD = previousEnv.adminPassword;
+    }
+  });
+
+  it('menggunakan cookie SameSite=None saat frontend di-host lintas domain', async () => {
+    const previousValue = process.env.COOKIE_SAME_SITE;
+    const previousNodeEnv = process.env.NODE_ENV;
+    process.env.COOKIE_SAME_SITE = 'none';
+    process.env.NODE_ENV = 'production';
+    try {
+      const login = await request(app).post('/api/auth/login').send({
+        email: 'admin@komplek9.id',
+        password: 'AdminKomplek9!',
+      });
+      expect(login.headers['set-cookie'][0]).toContain('SameSite=None');
+      expect(login.headers['set-cookie'][0]).toContain('Secure');
+    } finally {
+      if (previousValue === undefined) delete process.env.COOKIE_SAME_SITE;
+      else process.env.COOKIE_SAME_SITE = previousValue;
+      if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = previousNodeEnv;
+    }
   });
 
   it('menolak login dengan password salah (401) dan memblokir Warga mengakses rute Admin (403)', async () => {

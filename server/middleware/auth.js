@@ -84,7 +84,7 @@ export function setSessionCookie(res, user, secret) {
   const token = signSessionToken({ sub: user.id, role: user.role }, secret);
   res.cookie(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: process.env.COOKIE_SAME_SITE === 'none' ? 'none' : 'lax',
     path: '/',
     maxAge: SESSION_TTL_SECONDS * 1000,
     secure: process.env.NODE_ENV === 'production',
@@ -94,7 +94,7 @@ export function setSessionCookie(res, user, secret) {
 export function clearSessionCookie(res) {
   res.clearCookie(SESSION_COOKIE_NAME, {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: process.env.COOKIE_SAME_SITE === 'none' ? 'none' : 'lax',
     path: '/',
     secure: process.env.NODE_ENV === 'production',
   });

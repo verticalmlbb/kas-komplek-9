@@ -17,19 +17,63 @@ import { sendError } from './utils/errors.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '..', 'dist');
 
+function configureCors(app, allowedOrigin) {
+  app.use((req, res, next) => {
+    const origin = req.get('origin');
+    if (origin && allowedOrigin && origin !== allowedOrigin) {
+      return sendError(res, 403, 'ORIGIN_NOT_ALLOWED', 'Origin tidak diizinkan.');
+    }
+
+    if (origin && allowedOrigin) {
+      res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
+      res.vary('Origin');
+    }
+
+    if (req.method === 'OPTIONS' && allowedOrigin) {
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      return res.sendStatus(204);
+    }
+
+    return next();
+  });
+}
+
 export function createApp(options = {}) {
   const db = options.db || createDatabase(options.dbPath);
+  if (
+    process.env.NODE_ENV === 'production' &&
+    (options.seed === 'demo' || process.env.DEMO_SEED === 'true')
+  ) {
+    throw new Error('DEMO_SEED tidak boleh diaktifkan pada environment production.');
+  }
+
   if (options.seed === 'demo' || process.env.DEMO_SEED === 'true') {
     seedIfEmpty(db);
   } else if (options.seed !== false) {
-    ensureAdminExists(db);
+    const initialAdmin =
+      options.initialAdmin ||
+      (process.env.NODE_ENV === 'production'
+        ? {
+            email: process.env.INITIAL_ADMIN_EMAIL,
+            password: process.env.INITIAL_ADMIN_PASSWORD,
+            name: process.env.INITIAL_ADMIN_NAME,
+            houseNo: process.env.INITIAL_ADMIN_HOUSE_NO,
+            requireConfig: true,
+          }
+        : undefined);
+    ensureAdminExists(db, initialAdmin);
   }
 
   const sessionSecret = resolveSessionSecret(options.sessionSecret);
   const app = express();
 
+  configureCors(app, options.frontendOrigin || process.env.FRONTEND_ORIGIN);
   app.use(express.json({ limit: '1mb' }));
   app.use(attachSession(db, sessionSecret));
+
+  app.get('/api/health', (_req, res) => res.status(200).json({ ok: true }));
 
   app.use(
     '/api/auth',

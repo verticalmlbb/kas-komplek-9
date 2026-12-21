@@ -16,6 +16,7 @@ describe('Integration API End-to-End (/api/messages, /api/admin, dan lintas modu
       seed: false,
       serveStatic: false,
       sessionSecret: 'test-secret-key-kaskompleks',
+      frontendOrigin: 'https://verticalmlbb.github.io',
     });
   });
 
@@ -25,6 +26,24 @@ describe('Integration API End-to-End (/api/messages, /api/admin, dan lintas modu
     expect(res.status).toBe(200);
     return agent;
   }
+
+  it('mengizinkan CORS credential hanya dari situs Pages yang dikonfigurasi', async () => {
+    const preflight = await request(app)
+      .options('/api/auth/login')
+      .set('Origin', 'https://verticalmlbb.github.io')
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'content-type');
+
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers['access-control-allow-origin']).toBe('https://verticalmlbb.github.io');
+    expect(preflight.headers['access-control-allow-credentials']).toBe('true');
+
+    const rejected = await request(app)
+      .get('/api/auth/me')
+      .set('Origin', 'https://untrusted.example');
+    expect(rejected.status).toBe(403);
+    expect(rejected.body.error.code).toBe('ORIGIN_NOT_ALLOWED');
+  });
 
   it('melindungi GET/PATCH /api/messages untuk Admin, tetapi mengizinkan warga mengirim pesan via POST /api/messages', async () => {
     // Anonim & Warga dilarang membaca kotak masuk admin

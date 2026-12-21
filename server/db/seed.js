@@ -182,34 +182,52 @@ function insertInitialData(db) {
  * Memastikan akun Admin dan akun Warga demo tersedia pada database baru
  * tanpa mengisi data dummy warga/transaksi dan tanpa menimpa akun Admin yang sudah diubah.
  */
-export function ensureAdminExists(db) {
+export function ensureAdminExists(db, initialAdmin) {
   let changed = false;
 
   const { adminCnt } = db.prepare("SELECT COUNT(*) AS adminCnt FROM users WHERE role = 'Admin'").get();
   if (adminCnt === 0) {
-    const admin = INITIAL_USERS[0];
-    db.prepare(`
-      INSERT INTO users (id, name, house_no, email, password_hash, role)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `).run(admin.id, 'Bendahara Komplek', 'Pengurus', admin.email, hashPassword(admin.password), admin.role);
-    changed = true;
-  }
+    if (
+      initialAdmin?.requireConfig &&
+      (!initialAdmin.email || !initialAdmin.password || initialAdmin.password.length < 12)
+    ) {
+      throw new Error(
+        'INITIAL_ADMIN_EMAIL dan INITIAL_ADMIN_PASSWORD (minimal 12 karakter) wajib dikonfigurasi untuk admin production.'
+      );
+    }
 
-  const wargaDemo = INITIAL_USERS[1];
-  const existingWarga = db.prepare('SELECT id FROM users WHERE email = ?').get(wargaDemo.email);
-  if (!existingWarga) {
+    const admin = initialAdmin || INITIAL_USERS[0];
     db.prepare(`
       INSERT INTO users (id, name, house_no, email, password_hash, role)
       VALUES (?, ?, ?, ?, ?, ?)
     `).run(
-      wargaDemo.id,
-      'Warga Komplek (Demo)',
-      'Warga',
-      wargaDemo.email,
-      hashPassword(wargaDemo.password),
-      wargaDemo.role
+      'usr-admin',
+      initialAdmin?.name || 'Bendahara Komplek',
+      initialAdmin?.houseNo || 'Pengurus',
+      admin.email.toLowerCase(),
+      hashPassword(admin.password),
+      'Admin'
     );
     changed = true;
+  }
+
+  if (!initialAdmin?.requireConfig) {
+    const wargaDemo = INITIAL_USERS[1];
+    const existingWarga = db.prepare('SELECT id FROM users WHERE email = ?').get(wargaDemo.email);
+    if (!existingWarga) {
+      db.prepare(`
+        INSERT INTO users (id, name, house_no, email, password_hash, role)
+        VALUES (?, ?, ?, ?, ?, ?)
+      `).run(
+        wargaDemo.id,
+        'Warga Komplek (Demo)',
+        'Warga',
+        wargaDemo.email,
+        hashPassword(wargaDemo.password),
+        wargaDemo.role
+      );
+      changed = true;
+    }
   }
 
   return changed;
